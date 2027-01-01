@@ -39,7 +39,7 @@ WORKDIR=$(mktemp -d)
 trap 'rm -rf "$WORKDIR"' EXIT
 
 have_mkpkg() {
-    command -v apk >/dev/null 2>&1 && apk mkpkg --help >/dev/null 2>&1
+    command -v apk >/dev/null 2>&1 && apk mkpkg --help 2>&1 | grep -q 'Usage: apk mkpkg'
 }
 
 # build_apk <name> <section> <description> <depends> <data dir> <scripts dir> [replaces]
@@ -351,7 +351,7 @@ for lang in $(i18n_langs); do
 
     i18n_file="$OUTDIR/${i18n_pkg}_${PKG_VERSION}-r${PKG_RELEASE}_noarch.apk"
 
-    if command -v apk >/dev/null 2>&1 && apk mkpkg --help >/dev/null 2>&1; then
+    if command -v apk >/dev/null 2>&1 && apk mkpkg --help 2>&1 | grep -q 'Usage: apk mkpkg'; then
         apk mkpkg --compat=3.0.0_pre1 \
             --info "name:${i18n_pkg}" \
             --info "version:${PKG_VERSION}-r${PKG_RELEASE}" \

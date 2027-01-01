@@ -62,19 +62,6 @@ jobs:
           echo "=== apk in chroot ==="
           sudo chroot /tmp/alpine /sbin/apk --version
           sudo chroot /tmp/alpine /sbin/apk mkpkg --help | head -n 4
-      - name: Diagnose apk mkpkg format
-        run: |
-          sudo chroot /tmp/alpine /bin/sh -c '
-            /sbin/apk mkpkg --help >/dev/null 2>&1; echo "help_rc=$?"
-            mkdir -p /probe
-            echo hi > /probe/hello.txt
-            echo "#!/bin/sh" > /probe/post-install
-            for extra in "" "--script post-install:/probe/post-install" "--info depends:conntrack"; do
-              /sbin/apk mkpkg --compat=3.0.0_pre1 --info "name:probe" --info "version:1.0-r0" --info "arch:noarch" $extra --files /probe --output /probe-t.apk >/dev/null 2>&1
-              printf "extra=[%s] " "$extra"
-              head -c 4 /probe-t.apk | od -An -tx1
-            done
-          '
       - name: Build APKv3 packages with apk mkpkg
         run: |
           set -e
@@ -103,8 +90,8 @@ jobs:
           done
           echo "=== E5 artifacts (APKv3 ADBd header check) ==="
           for f in dist/e5/*.apk; do
-            h=$(head -c 4 "$f")
-            [ "$h" = "ADBd" ] || { echo "::error::$f is not APKv3 (header=$h)"; exit 1; }
+            h=$(dd if="$f" bs=1 count=4 2>/dev/null | od -An -tx1 | tr -d ' \n')
+            [ "$h" = "41444264" ] || { echo "::error::$f is not APKv3 (header=$h)"; exit 1; }
             echo "  $h  $(basename "$f") ($(stat -c%s "$f") bytes)"
           done
 
