@@ -68,7 +68,7 @@ build_apk() {
         for _s in post-install pre-upgrade post-upgrade pre-deinstall; do
             [ -n "$_scripts" ] && [ -f "$_scripts/$_s" ] && set -- "$@" --script "$_s:$_scripts/$_s"
         done
-        apk mkpkg "$@" --files "$_data" --output "$_file"
+        apk mkpkg --compat=3.0.0_pre1 "$@" --files "$_data" --output "$_file"
     else
         # Fallback: build APKv2 manually (two concatenated gzipped tars)
         _ctrl="$WORKDIR/control-$_name"
@@ -352,7 +352,7 @@ for lang in $(i18n_langs); do
     i18n_file="$OUTDIR/${i18n_pkg}_${PKG_VERSION}-r${PKG_RELEASE}_noarch.apk"
 
     if command -v apk >/dev/null 2>&1 && apk mkpkg --help >/dev/null 2>&1; then
-        apk mkpkg \
+        apk mkpkg --compat=3.0.0_pre1 \
             --info "name:${i18n_pkg}" \
             --info "version:${PKG_VERSION}-r${PKG_RELEASE}" \
             --info "description:Translation for ${PKG_NAME} - $(i18n_name "$lang")" \
