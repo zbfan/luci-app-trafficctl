@@ -62,16 +62,6 @@ jobs:
           echo "=== apk in chroot ==="
           sudo chroot /tmp/alpine /sbin/apk --version
           sudo chroot /tmp/alpine /sbin/apk mkpkg --help | head -n 4
-          echo "=== compat probe ==="
-          sudo chroot /tmp/alpine /bin/sh -c '
-            mkdir -p /probe
-            echo hi > /probe/hello.txt
-            for c in 3.0.0_pre1 3.0.0_pre3 3.0.0 3.0.9; do
-              /sbin/apk mkpkg --compat="$c" --info "name:probe" --info "version:1.0-r0" --info "arch:noarch" --files /probe --output "/probe-$c.apk" >/dev/null 2>&1 && \
-                printf "%-14s " "$c" && head -c 4 "/probe-$c.apk" | od -An -tc || echo "$c FAILED"
-            done
-          '
-
       - name: Build APKv3 packages with apk mkpkg
         run: |
           set -e
@@ -80,7 +70,19 @@ jobs:
           sudo chroot /tmp/alpine /bin/sh -c '
             set -e
             cd /work
-            export PATH=/sbin:/usr/bin:/bin
+            # 显式 --compat 才能生成 ADBd 头部的 APKv3（OpenWrt 25.12 要求）
+            mkdir -p /work/.ci-bin
+            cat > /work/.ci-bin/apk <<"WRAP"
+#!/bin/sh
+if [ "$1" = "mkpkg" ]; then
+  shift
+  case "$*" in *--help*) exec /sbin/apk mkpkg "$@" ;; esac
+  exec /sbin/apk mkpkg --compat=3.0.0_pre1 "$@"
+fi
+exec /sbin/apk "$@"
+WRAP
+            chmod +x /work/.ci-bin/apk
+            export PATH=/work/.ci-bin:/sbin:/usr/bin:/bin
             sh build-apk.sh "$1" "$2"
           ' _ "${{ steps.ver.outputs.version }}" "${{ steps.ver.outputs.release }}"
           sudo cp -a /tmp/alpine/work/dist ./dist
@@ -99,10 +101,11 @@ jobs:
             [ -s "$f" ] || { echo "::error::empty $f"; exit 1; }
             cp "$f" "dist/e5/${pkg}.apk"
           done
-          echo "=== E5 artifacts (APKv3 header check) ==="
+          echo "=== E5 artifacts (APKv3 ADBd header check) ==="
           for f in dist/e5/*.apk; do
-            head -c 4 "$f" | od -An -tc | tr -d ' \n'
-            echo "  $(basename "$f") ($(stat -c%s "$f") bytes)"
+            h=$(head -c 4 "$f")
+            [ "$h" = "ADBd" ] || { echo "::error::$f is not APKv3 (header=$h)"; exit 1; }
+            echo "  $h  $(basename "$f") ($(stat -c%s "$f") bytes)"
           done
 
       - name: Upload build artifacts
