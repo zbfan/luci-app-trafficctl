@@ -62,7 +62,6 @@ build_apk() {
             --info "url:https://github.com/YusDyr/luci-app-trafficctl" \
             --info "maintainer:Denis Iusupov <yusdyr@gmail.com>" \
             --info "depends:${_deps}" \
-            --info "provides:${_name}=${PKG_VERSION}-r${PKG_RELEASE}" \
             --info "tags:openwrt:section=${_section}"
         [ -n "$_replaces" ] && set -- "$@" --info "replaces:${_replaces}"
         for _s in post-install pre-upgrade post-upgrade pre-deinstall; do
@@ -362,7 +361,6 @@ for lang in $(i18n_langs); do
             --info "url:https://github.com/YusDyr/luci-app-trafficctl" \
             --info "maintainer:Denis Iusupov <yusdyr@gmail.com>" \
             --info "depends:${PKG_NAME}" \
-            --info "provides:${i18n_pkg}=${PKG_VERSION}-r${PKG_RELEASE}" \
             --info "tags:openwrt:section=luci" \
             --files "$i18n_data" \
             --output "$i18n_file"
