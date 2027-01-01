@@ -1,0 +1,129 @@
+name: E5 APK Build
+
+# 为荣悦 E5（OpenWrt 25.12+ / apk-tools 3）自动构建可安装的 APKv3 包。
+# 使用 OpenWrt SDK 镜像内的 `apk mkpkg`（Ubuntu 自带 apk 无法生成 APKv3）。
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+  workflow_dispatch:
+    inputs:
+      release_suffix:
+        description: '发布号后缀（默认 e5）'
+        required: false
+        default: 'e5'
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: e5-build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    name: Build E5 .apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SDK_IMAGE: ghcr.io/openwrt/sdk:x86_64-25.12.4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Determine version
+        id: ver
+        run: |
+          VER=$(sed -n 's/^PKG_VERSION:=//p' luci-app-trafficctl/Makefile | head -n1)
+          REL=$(sed -n 's/^PKG_RELEASE:=//p' luci-app-trafficctl/Makefile | head -n1)
+          SUFFIX="${{ inputs.release_suffix || 'e5' }}"
+          [ -n "$VER" ] || { echo '::error::PKG_VERSION not found'; exit 1; }
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "release=${REL}${SUFFIX}" >> "$GITHUB_OUTPUT"
+
+      - name: Pull OpenWrt SDK image
+        run: |
+          for i in 1 2 3; do
+            docker pull -q "$SDK_IMAGE" && exit 0
+            sleep 15
+          done
+          echo "::error::failed to pull $SDK_IMAGE"
+          exit 1
+
+      - name: Build APKv3 packages with OpenWrt apk mkpkg
+        run: |
+          # SDK 镜像以 uid 1000 (buildbot) 运行，需要可写工作区。
+          sudo chown -R 1000:1000 "$GITHUB_WORKSPACE"
+          docker run --rm --entrypoint /bin/bash \
+            -v "$GITHUB_WORKSPACE:/src" -w /src "$SDK_IMAGE" -c '
+              set -e
+              APK_BIN=""
+              for c in /builder/staging_dir/host/bin/apk "$(command -v apk || true)" /usr/bin/apk; do
+                if [ -n "$c" ] && [ -x "$c" ] && "$c" mkpkg --help >/dev/null 2>&1; then
+                  APK_BIN="$c"; break
+                fi
+              done
+              if [ -z "$APK_BIN" ]; then
+                APK_BIN=$(find / -type f -name apk -perm -u+x 2>/dev/null | while read -r f; do
+                  "$f" mkpkg --help >/dev/null 2>&1 && { echo "$f"; break; }
+                done)
+              fi
+              [ -n "$APK_BIN" ] || { echo "::error::no apk with mkpkg support found in SDK image"; exit 1; }
+              echo "Using apk: $APK_BIN"
+              export PATH="$(dirname "$APK_BIN"):$PATH"
+              apk mkpkg --help | head -n 3
+              sh build-apk.sh "${{ steps.ver.outputs.version }}" "${{ steps.ver.outputs.release }}"
+              ls -la dist/
+            '
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
+
+      - name: Collect and verify artifacts
+        run: |
+          mkdir -p dist/e5
+          cp dist/*_noarch.apk dist/e5/
+          for pkg in trafficctl trafficctl-telegram trafficctl-shaper trafficctl-wifi \
+                     trafficctl-full luci-app-trafficctl luci-i18n-trafficctl-zh-cn; do
+            f=$(find dist/e5 -name "${pkg}_*.apk" | head -n1)
+            [ -n "$f" ] || { echo "::error::missing $pkg apk"; exit 1; }
+            [ -s "$f" ] || { echo "::error::empty $f"; exit 1; }
+            cp "$f" "dist/e5/${pkg}.apk"
+          done
+          echo "=== E5 artifacts ==="
+          ls -la dist/e5/
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: e5-apk-${{ steps.ver.outputs.version }}-${{ steps.ver.outputs.release }}
+          path: dist/e5/
+          if-no-files-found: error
+
+      - name: Publish e5-latest release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: e5-latest
+          name: 'E5 适配版 ${{ steps.ver.outputs.version }}-r${{ steps.ver.outputs.release }}'
+          body: |
+            荣悦 E5（Unisoc UMS9621 / T551M，OpenWrt 25.12+）专用适配包，包含
+            `conntrack -L` netlink 回退、Wi-Fi 站点查询 20 秒缓存与完整简体中文界面。
+
+            固定下载地址（`e5-latest` 会自动指向最新构建）：
+
+            ```sh
+            cd /tmp
+            for p in trafficctl trafficctl-telegram trafficctl-shaper trafficctl-wifi trafficctl-full luci-app-trafficctl luci-i18n-trafficctl-zh-cn; do
+              wget -O "$p.apk" "https://github.com/${{ github.repository }}/releases/download/e5-latest/$p.apk"
+            done
+            apk add --allow-untrusted /tmp/trafficctl.apk /tmp/trafficctl-telegram.apk /tmp/trafficctl-shaper.apk /tmp/trafficctl-wifi.apk /tmp/trafficctl-full.apk /tmp/luci-app-trafficctl.apk /tmp/luci-i18n-trafficctl-zh-cn.apk
+            /etc/init.d/rpcd reload
+            ```
+
+            详见 [docs/E5.md](https://github.com/${{ github.repository }}/blob/main/docs/E5.md)。
+          files: dist/e5/*.apk
+          allowUpdates: true
+          make_latest: false
