@@ -1,4 +1,8 @@
-# luci-app-trafficctl
+# luci-app-trafficctl (E5 adapted fork)
+
+> 本分支针对**荣悦 E5（Unisoc UMS9621）**的定制 OpenWrt 做了适配：补充 `conntrack -L` netlink 回退（E5 内核无 `/proc/net/nf_conntrack`）、为 Wi-Fi 站点查询增加 20 秒缓存以降低 SC2355 崩溃风险，并补全简体中文翻译。详见 [docs/E5.md](docs/E5.md)。
+>
+> This fork adapts trafficctl for the Rongyue E5 (Unisoc UMS9621) custom OpenWrt: netlink conntrack fallback, Wi-Fi station-dump caching, and completed Simplified Chinese translations. See [docs/E5.md](docs/E5.md).
 
 [![CI](https://github.com/YusDyr/luci-app-trafficctl/actions/workflows/ci.yml/badge.svg)](https://github.com/YusDyr/luci-app-trafficctl/actions/workflows/ci.yml)
 [![Release](https://github.com/YusDyr/luci-app-trafficctl/actions/workflows/auto-release.yml/badge.svg)](https://github.com/YusDyr/luci-app-trafficctl/actions/workflows/auto-release.yml)

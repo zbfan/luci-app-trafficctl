@@ -1366,3 +1366,706 @@ msgstr "每个设备可独自使用 %s。"
 
 msgid "Every device in %s may use %s of its own."
 msgstr "%s 中的每个设备可独自使用 %s。"
+
+msgid "\"Keep rules after reboot\" is off: blocks and speed limits listed here are lost on reboot. Shapes are always kept."
+msgstr "「重启后保留规则」已关闭：此处列出的阻断和限速将在重启后失效。整形规则始终保留。"
+
+
+msgid "%d WiFi network(s) use an allow-list. A device blocked there is one missing from that list, so it cannot be shown here; manage it in Network → Wireless."
+msgstr "%d 个 WiFi 网络启用了白名单。在其中被阻断的设备是因未列入白名单，故无法在此显示；请到「网络 → 无线」中管理。"
+
+
+msgid "%d not in effect"
+msgstr "%d 条未生效"
+
+
+msgid "%d on offline devices"
+msgstr "%d 条在离线设备上"
+
+
+msgid "%d restrictions"
+msgstr "%d 条限制"
+
+
+msgid "%s down / %s up"
+msgstr "下行 %s / 上行 %s"
+
+
+msgid "%s down and %s up"
+msgstr "下行 %s、上行 %s"
+
+
+msgid "Accelerates routing in the kernel via nftables flowtable. Speed monitoring and traffic shaping work normally."
+msgstr "通过 nftables flowtable 在内核中加速转发。测速监控与流量整形仍可正常工作。"
+
+
+msgid "Access token:"
+msgstr "访问令牌："
+
+
+msgid "Active"
+msgstr "生效中"
+
+
+msgid "Active restrictions"
+msgstr "生效中的限制"
+
+
+msgid "Active, lost on reboot"
+msgstr "已生效，重启后失效"
+
+
+msgid "Aggregate every stored period"
+msgstr "汇总所有已保存周期"
+
+
+msgid "Always"
+msgstr "始终"
+
+
+msgid "Applied once, the first time a device appears on the network. A device that already has a limit is left alone."
+msgstr "仅在设备首次接入网络时应用一次。已有速率限制的设备不受影响。"
+
+
+msgid "Authorization header:"
+msgstr "授权请求头："
+
+
+msgid "Block applied"
+msgstr "已应用阻断"
+
+
+msgid "Blocks and speed limits are not saved while \"Keep rules after reboot\" is off (Settings)."
+msgstr "当「重启后保留规则」关闭时（设置页），阻断与限速不会被保存。"
+
+
+msgid "Bridge ports, switch conduits and ifb mirrors. Their bytes are already counted in the bridge or uplink above."
+msgstr "网桥端口、交换通道及 ifb 镜像。其字节数已计入上方的网桥或上行链路。"
+
+
+msgid "Bytes the interface received. On a WAN that is download; on the LAN bridge it is what your devices uploaded."
+msgstr "接口接收的字节数。在 WAN 上即下载；在 LAN 网桥上即设备上传的流量。"
+
+
+msgid "Bytes the interface sent. On a WAN that is upload; on the LAN bridge it is what your devices downloaded."
+msgstr "接口发送的字节数。在 WAN 上即上传；在 LAN 网桥上即设备下载的流量。"
+
+
+msgid "Customize the new device message"
+msgstr "自定义新设备通知消息"
+
+
+msgid "Device scan:"
+msgstr "设备扫描："
+
+
+msgid "Devices on the WiFi deny list that are still connected — those blocks are not in effect on the running radio."
+msgstr "在 WiFi 拒绝列表中但仍在线的设备 —— 这些阻断在当前无线上尚未生效。"
+
+
+msgid "Download"
+msgstr "下载"
+
+
+msgid "Edit"
+msgstr "编辑"
+
+
+msgid "Email"
+msgstr "电子邮件"
+
+
+msgid "Email needs msmtp: opkg install msmtp, then set up /etc/msmtprc."
+msgstr "邮件需安装 msmtp：执行 opkg install msmtp，然后配置 /etc/msmtprc。"
+
+
+msgid "Enter a download rate above zero."
+msgstr "请输入大于 0 的下载速率。"
+
+
+msgid "Events:"
+msgstr "事件："
+
+
+msgid "Every block, speed limit, shape and WiFi block the router holds, including those on devices that are offline. Each rule keeps applying while its device is away, so this is the place to find and lift it."
+msgstr "路由器保存的所有阻断、限速、整形及 WiFi 阻断规则，包括离线设备上的规则。每条规则在设备离线期间仍持续生效，因此可在此查找并解除。"
+
+
+msgid "Every event is also sent as a ubus event:"
+msgstr "每个事件也会作为 ubus 事件发送："
+
+
+msgid "Exact. These are the router's own interface counters, so flow offloading does not undercount them — with offloading on, this table is more trustworthy than the device table above. A link that goes down restarts its counter: the traffic it carried between the last sample and the restart is lost."
+msgstr "精确。这些是路由器自身的接口计数器，流量卸载不会使其偏低 —— 开启卸载时，此表比上方的设备表更可信。链路断开会重置计数器：上次采样到重置之间的流量将丢失。"
+
+
+msgid "Export CSV"
+msgstr "导出 CSV"
+
+
+msgid "Filter by name, IP or MAC"
+msgstr "按名称、IP 或 MAC 筛选"
+
+
+msgid "Flow offload is active and the flowtable has no counter (firewall4 on OpenWrt 22.03), so byte counters stop updating for offloaded connections. Speeds and totals would be far too low, so they are not shown. Turn flow offloading off in Settings → Flow Offload, or upgrade to OpenWrt 23.05 or later, to restore them."
+msgstr "流量卸载已启用，且 flowtable 无计数器（OpenWrt 22.03 的 firewall4），因此被卸载连接的字节计数停止更新。速度和总量会严重偏低，故不显示。请在「设置 → 流量卸载」中关闭流量卸载，或升级到 OpenWrt 23.05 及以上以恢复。"
+
+
+msgid "Flow offloading is active."
+msgstr "流量卸载已启用。"
+
+
+msgid "Flush failed"
+msgstr "写入失败"
+
+
+msgid "Flush now"
+msgstr "立即写入"
+
+
+msgid "Flushing…"
+msgstr "正在写入…"
+
+
+msgid "From:"
+msgstr "发件人："
+
+
+msgid "General"
+msgstr "常规"
+
+
+msgid "Give upload its own ceiling instead of matching download"
+msgstr "为上传单独设置上限，而非与下载相同"
+
+
+msgid "Has active connections or answers on the LAN"
+msgstr "有活动连接，或在局域网内有响应"
+
+
+msgid "History is not recorded by default: it writes to the router's flash on a schedule, and every other persistent store in this app was deliberately kept off that path. Enable it below."
+msgstr "默认不记录历史：它会定时写入路由器闪存，而本应用其他所有持久化存储都刻意避开该路径。请在下方启用。"
+
+
+msgid "Hostnames of public destinations are not looked up."
+msgstr "不查询公网目标的主机名。"
+
+
+msgid "How often live data is polled: speeds, graphs, drop/backlog counters, and the connection table in device view"
+msgstr "实时数据轮询频率：速度、图表、丢弃/积压计数器，以及设备视图中的连接表"
+
+
+msgid "IP-keyed"
+msgstr "按 IP 记录"
+
+
+msgid "In effect now but not saved, so a reboot drops it."
+msgstr "当前生效但未保存，重启后将失效。"
+
+
+msgid "In this mode the kernel's conntrack, firewall, and tc are bypassed for offloaded flows:"
+msgstr "此模式下，被卸载的数据流会绕过内核的 conntrack、防火墙和 tc："
+
+
+msgid "Inbound traffic control for DNAT port forwards and router-local open ports configured in the firewall. Pause drops all inbound traffic on the port instantly (without touching the firewall config); Limit polices the inbound rate."
+msgstr "针对防火墙中配置的 DNAT 端口转发及路由器本机开放端口的入站流量控制。「暂停」立即丢弃该端口的全部入站流量（不修改防火墙配置）；「限速」管控入站速率。"
+
+
+msgid "Interface"
+msgstr "接口"
+
+
+msgid "Internet blocked"
+msgstr "已阻断上网"
+
+
+msgid "Internet cut"
+msgstr "切断上网"
+
+
+msgid "Known device online"
+msgstr "已知设备上线"
+
+
+msgid "Last active"
+msgstr "最后活跃"
+
+
+msgid "Last seen"
+msgstr "最后出现"
+
+
+msgid "Limit applied"
+msgstr "已应用限速"
+
+
+msgid "Limiting"
+msgstr "限速中"
+
+
+msgid "Look up hostnames of public destinations by reverse DNS"
+msgstr "通过反向 DNS 查询公网目标的主机名"
+
+
+msgid "Lower bound, not a measurement. Flow offloading is active without counter support, so the kernel counters this history is built from stop moving while traffic keeps flowing. The real figures are higher by an unknown amount — use these only as a floor."
+msgstr "仅为下限，并非实测值。流量卸载已启用但无计数器支持，因此构建此历史记录所依赖的内核计数器在流量持续传输时停止增长。实际数值会更高，具体高出多少未知 —— 请仅将其视为最低值。"
+
+
+msgid "Name from this router: device alias or DHCP lease"
+msgstr "来自本路由器的名称：设备别名或 DHCP 租约"
+
+
+msgid "New and known device messages, and the message template, are set on the Notifications tab."
+msgstr "新设备与已知设备的通知消息及消息模板，请在「通知」页设置。"
+
+
+msgid "New device"
+msgstr "新设备"
+
+
+msgid "No MAC address is known for this device, so its history is keyed on its IP address. If that address is reassigned, earlier traffic recorded here may belong to a different device."
+msgstr "未知此设备的 MAC 地址，因此其历史记录按 IP 地址索引。若该地址被重新分配，此处先前记录的流量可能属于其他设备。"
+
+
+msgid "No baseline recorded yet. It is taken from the current leases when you switch this on."
+msgstr "尚无基线记录。开启此项时将取当前租约作为基线。"
+
+
+msgid "No device is blocked, limited or shaped."
+msgstr "没有设备被阻断、限速或整形。"
+
+
+msgid "No interface traffic recorded for this period yet."
+msgstr "此周期尚无接口流量记录。"
+
+
+msgid "No restriction matches the filter."
+msgstr "无限制规则符合筛选条件。"
+
+
+msgid "No traffic has been recorded for this period yet. The first figures appear after the next flush."
+msgstr "此周期尚无流量记录。首次数据将在下次写入后出现。"
+
+
+msgid "Not counted: flow offload is active and the flowtable has no counter, so the kernel byte counters stop updating for offloaded connections. Any total here would be far too low. See Settings → Flow Offload."
+msgstr "未计入：流量卸载已启用且 flowtable 无计数器，因此被卸载连接的内核字节计数停止更新。此处任何总计都会严重偏低。见「设置 → 流量卸载」。"
+
+
+msgid "Not measurable while flow offload is active: in that mode the router counts bytes per address only, so traffic cannot be split by protocol. See Settings → Flow Offload."
+msgstr "流量卸载启用时无法统计：该模式下路由器仅按地址计字节，无法按协议拆分流量。见「设置 → 流量卸载」。"
+
+
+msgid "Off."
+msgstr "已关闭。"
+
+
+msgid "Offline devices"
+msgstr "离线设备"
+
+
+msgid "On the WiFi deny list but still connected — the block is NOT in effect on the running radio. Install hostapd-utils so blocks apply immediately, or restart WiFi (disconnects every client)."
+msgstr "在 WiFi 拒绝列表中但仍在线 —— 阻断在当前无线上未生效。请安装 hostapd-utils 使阻断立即生效，或重启 WiFi（会断开所有客户端）。"
+
+
+msgid "Open Notifications"
+msgstr "打开通知"
+
+
+msgid "Package-wide settings. Controls that only affect what the Devices page shows — visible columns, poll interval, averaging window — stay on that page."
+msgstr "软件包全局设置。仅影响「设备」页显示的选项（可见列、轮询间隔、平均窗口）保留在该页面。"
+
+
+msgid "Per-device totals accumulated per accounting period, including devices that are not connected now. Figures survive reboots; the live view on the Devices tab does not."
+msgstr "每个计费周期累计的每设备总量，包括当前未连接的设备。数据在重启后保留；「设备」页的实时视图则不保留。"
+
+
+msgid "Per-interface totals"
+msgstr "每接口总量"
+
+
+msgid "Period"
+msgstr "周期"
+
+
+msgid "Periods"
+msgstr "周期"
+
+
+msgid "Pick a download speed as well: the upload one is applied with it."
+msgstr "同时选择一个下载速度：上传限速将随之一起应用。"
+
+
+msgid "Presence"
+msgstr "在线状态"
+
+
+msgid "Priority:"
+msgstr "优先级："
+
+
+msgid "Put this saved rule back into effect now"
+msgstr "立即重新使此已保存规则生效"
+
+
+msgid "Qualcomm NSS acceleration is active"
+msgstr "高通 NSS 加速已启用"
+
+
+msgid "Rate limits and traffic shaping cannot be enforced while it is: accelerated flows bypass the Linux network stack, so rules are installed but have no effect. The toggles below do not control this — stop the ECM front end (front_end_ipv4_stop / front_end_ipv6_stop under /sys/kernel/debug/ecm) or set acceleration_engine in /etc/config/ecm, then re-apply the limit."
+msgstr "当此项启用时无法执行限速与流量整形：加速流会绕过 Linux 网络协议栈，因此规则虽已安装却不生效。下方开关无法控制此项 —— 请停止 ECM 前端（/sys/kernel/debug/ecm 下的 front_end_ipv4_stop / front_end_ipv6_stop），或设置 /etc/config/ecm 中的 acceleration_engine，然后重新应用限速。"
+
+
+msgid "Received"
+msgstr "接收"
+
+
+msgid "Recording is paused: the last write failed."
+msgstr "记录已暂停：上次写入失败。"
+
+
+msgid "Remove this restriction from %s?"
+msgstr "移除 %s 的这条限制？"
+
+
+msgid "Restriction"
+msgstr "限制"
+
+
+msgid "Sampled. Byte counts come from conntrack, which only reports flows that are alive when it is read — a connection that both starts and finishes between two samples is not counted. Shorten the sampling interval to narrow that gap."
+msgstr "采样所得。字节数来自 conntrack，它只报告读取时仍存活的流 —— 在两次采样之间开始并结束的连接不会被计入。缩短采样间隔可缩小该误差。"
+
+
+msgid "Saved"
+msgstr "已保存"
+
+
+msgid "Saved, applies when WiFi starts"
+msgstr "已保存，WiFi 启动时生效"
+
+
+msgid "Saved, but not in the firewall or traffic shaper right now. It is restored when the LAN interface next comes up; Apply puts it back now."
+msgstr "已保存，但目前不在防火墙或流量整形器中。下次 LAN 接口启动时会自动恢复；点「应用」可立即放回。"
+
+
+msgid "Saved, not in effect"
+msgstr "已保存，未生效"
+
+
+msgid "Saved, radio state unknown"
+msgstr "已保存，无线状态未知"
+
+
+msgid "Scripts and ubus"
+msgstr "脚本与 ubus"
+
+
+msgid "Scripts installed: %d"
+msgstr "已安装脚本：%d"
+
+
+msgid "Send notifications"
+msgstr "发送通知"
+
+
+msgid "Send test"
+msgstr "发送测试"
+
+
+msgid "Sent"
+msgstr "发送"
+
+
+msgid "Server:"
+msgstr "服务器："
+
+
+msgid "Shaped"
+msgstr "已整形"
+
+
+msgid "Shaping"
+msgstr "整形中"
+
+
+msgid "Show only this period"
+msgstr "仅显示此周期"
+
+
+msgid "Software flow offloading is active, with counter sync."
+msgstr "软件流量卸载已启用，且带计数器同步。"
+
+
+msgid "Sort by this column"
+msgstr "按此列排序"
+
+
+msgid "Speed limit"
+msgstr "限速"
+
+
+msgid "Split up/down"
+msgstr "上下行分开"
+
+
+msgid "Store"
+msgstr "存储"
+
+
+msgid "Store the current Poll and Window as this router's defaults, for browsers that have not set their own"
+msgstr "将当前轮询间隔和窗口保存为此路由器默认值，供尚未自行设置的浏览器使用"
+
+
+msgid "Subnet"
+msgstr "子网"
+
+
+msgid "Switch off"
+msgstr "关闭"
+
+
+msgid "Switch on"
+msgstr "开启"
+
+
+msgid "TCP bytes transferred, accumulated on the router. Not measurable while flow offload is active"
+msgstr "传输的 TCP 字节数，在路由器上累计。流量卸载启用时无法统计"
+
+
+msgid "Telegram, logging, new-device defaults and flow offload moved to the Settings tab."
+msgstr "Telegram、日志、新设备默认设置及流量卸载已移至「设置」页。"
+
+
+msgid "Temporary ban only"
+msgstr "仅临时封禁"
+
+
+msgid "The HTB qdisc (kmod-sched-core) is not available: install the trafficctl-shaper package."
+msgstr "HTB 队列规则（kmod-sched-core）不可用：请安装 trafficctl-shaper 软件包。"
+
+
+msgid "The accuracy of these figures could not be determined."
+msgstr "无法确定这些数值的准确度。"
+
+
+msgid "The accuracy of these interface figures could not be determined."
+msgstr "无法确定这些接口数值的准确度。"
+
+
+msgid "The auto-revert helper is not running; this page re-checks the deadline while it is open."
+msgstr "自动恢复助手未运行；本页面打开时会重新检查截止时间。"
+
+
+msgid "The deny list names this device but the running radio does not. Install hostapd-utils, or restart WiFi (disconnects every client)."
+msgstr "拒绝列表中列有此设备，但当前运行的无线并未加载。请安装 hostapd-utils，或重启 WiFi（会断开所有客户端）。"
+
+
+msgid "The flowtable carries the"
+msgstr "flowtable 承载了"
+
+
+msgid "The scan for new and known devices is not running: no sender takes those events."
+msgstr "新设备与已知设备扫描未运行：没有发送方处理这些事件。"
+
+
+msgid "The scan for new and known devices is running."
+msgstr "新设备与已知设备扫描正在运行。"
+
+
+msgid "The store directory is not writable yet."
+msgstr "存储目录尚不可写。"
+
+
+msgid "To:"
+msgstr "收件人："
+
+
+msgid "Topic:"
+msgstr "主题："
+
+
+msgid "Total"
+msgstr "总计"
+
+
+msgid "Total bytes transferred (download + upload), accumulated on the router. Resets on reboot; hover a cell for the start time"
+msgstr "传输总字节数（下载 + 上传），在路由器上累计。重启时重置；将鼠标悬停在单元格上可查看起始时间"
+
+
+msgid "Traffic Control Settings"
+msgstr "流量控制设置"
+
+
+msgid "Traffic History"
+msgstr "流量历史"
+
+
+msgid "Traffic history is switched off. Nothing is being recorded."
+msgstr "流量历史已关闭。当前未记录任何数据。"
+
+
+msgid "Traffic is flowing right now. It is normally re-asserted within seconds — if this persists, switch it off and on again."
+msgstr "当前仍有流量通过。通常几秒内会重新生效 —— 若持续如此，请关闭后再开启。"
+
+
+msgid "Traffic shaping needs tc: install the trafficctl-shaper package."
+msgstr "流量整形需要 tc：请安装 trafficctl-shaper 软件包。"
+
+
+msgid "Turn on rDNS"
+msgstr "开启反向 DNS"
+
+
+msgid "UDP bytes transferred, accumulated on the router. Not measurable while flow offload is active"
+msgstr "传输的 UDP 字节数，在路由器上累计。流量卸载启用时无法统计"
+
+
+msgid "URL:"
+msgstr "URL："
+
+
+msgid "Unknown device"
+msgstr "未知设备"
+
+
+msgid "Upload"
+msgstr "上传"
+
+
+msgid "When needed"
+msgstr "按需"
+
+
+msgid "When this device last moved any traffic, not when it was last connected"
+msgstr "此设备最后一次产生流量的时间，而非最后连接时间"
+
+
+msgid "Whether the rule is in the firewall or shaper now, and whether it survives a reboot"
+msgstr "规则当前是否位于防火墙或整形器中，以及重启后是否保留"
+
+
+msgid "Which link carried the traffic — the question the device table cannot answer. This is a separate series, not a breakdown of it: the rows include the router's own traffic and broadcast, and they overlap each other (a VPN tunnel's bytes also travelled over its WAN), so the two tables are not meant to add up. Received and Sent are relative to the interface, so on the LAN bridge Received is what your devices sent."
+msgstr "哪条链路承载了流量 —— 这是设备表无法回答的问题。这是一组独立数据，而非设备表的细分：各行包含路由器自身流量与广播，且彼此重叠（VPN 隧道的字节数同时经过其 WAN），因此两张表不应相加。接收与发送均相对于接口而言，所以在 LAN 网桥上「接收」即设备发出的流量。"
+
+
+msgid "While this total was being accumulated, flow offloading froze the counters it is built from. The figure is a floor, not a measurement."
+msgstr "在累计此总量期间，流量卸载冻结了其依赖的计数器。该数值仅为下限，并非实测值。"
+
+
+msgid "Write the figures accumulated so far to the store now, without waiting for the next scheduled flush"
+msgstr "立即将当前已累计的数据写入存储，无需等待下次定时写入"
+
+
+msgid "and runs the scripts in"
+msgstr "并运行以下目录中的脚本"
+
+
+msgid "at least"
+msgstr "至少"
+
+
+msgid "days ago"
+msgstr "天前"
+
+
+msgid "default"
+msgstr "默认"
+
+
+msgid "devices"
+msgstr "设备"
+
+
+msgid "error"
+msgstr "错误"
+
+
+msgid "every"
+msgstr "每"
+
+
+msgid "flush every"
+msgstr "写入频率"
+
+
+msgid "h ago"
+msgstr "小时前"
+
+
+msgid "hostapd-utils is missing, so hostapd only banned the device for a while. The deny list entry applies when WiFi restarts."
+msgstr "缺少 hostapd-utils，因此 hostapd 仅临时封禁了该设备。拒绝列表条目将在 WiFi 重启后生效。"
+
+
+msgid "hostapd-utils is not installed: a WiFi block lasts one hour and does not reach the running radio ACL. Install hostapd-utils for permanent blocks."
+msgstr "未安装 hostapd-utils：WiFi 阻断仅持续 1 小时，且不会应用到当前运行的无线 ACL。请安装 hostapd-utils 以实现永久阻断。"
+
+
+msgid "is not one of the subnets this router monitors, so a limit on it would be accepted but never enforced. A firewall zone other than \"lan\" with masq=1 (the usual guest-VLAN setup) is excluded. Check with: uci show firewall | grep -E \"name=|masq=\""
+msgstr "不属于此路由器监控的子网，因此对其设置的限速会被接受但永不生效。除 \"lan\" 外且 masq=1 的防火墙区域（常见访客 VLAN 配置）会被排除。可用以下命令检查：uci show firewall | grep -E \"name=|masq=\""
+
+
+msgid "just now"
+msgstr "刚刚"
+
+
+msgid "keeping"
+msgstr "保留中"
+
+
+msgid "kmod-ifb is not installed: the shaper limits download only."
+msgstr "未安装 kmod-ifb：整形器仅限制下载。"
+
+
+msgid "last flush"
+msgstr "上次写入"
+
+
+msgid "min ago"
+msgstr "分钟前"
+
+
+msgid "msmtp account:"
+msgstr "msmtp 账户："
+
+
+msgid "offline"
+msgstr "离线"
+
+
+msgid "online"
+msgstr "在线"
+
+
+msgid "optional"
+msgstr "可选"
+
+
+msgid "period"
+msgstr "周期"
+
+
+msgid "periods"
+msgstr "周期"
+
+
+msgid "sampled every"
+msgstr "采样间隔"
+
+
+msgid "the bot token from Settings"
+msgstr "来自「设置」的机器人令牌"
+
+
+msgid "undercounted"
+msgstr "计数偏低"
+
+
+msgid "with ACTION set to the event and the fields in upper case (IP, MAC, NAME, ...)."
+msgstr "其中 ACTION 为事件名，各字段为大写（IP、MAC、NAME 等）。"
+
+
+msgid "↑ Upload"
+msgstr "↑ 上传"
+
+
+msgid "↓ / ↑ are relative to the interface: on the WAN ↓ is your download, on a LAN bridge ↓ is what the LAN sent upstream."
+msgstr "↓ / ↑ 相对于接口而言：在 WAN 上 ↓ 为下载，在 LAN 网桥上 ↓ 为局域网向上行发送的流量。"

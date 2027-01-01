@@ -20,6 +20,7 @@
 // written against what those produced.
 
 import * as lib from 'trafficctl.lib';
+import * as conntrack from 'trafficctl.conntrack';
 import * as net from 'trafficctl.net';
 import * as ctl from 'trafficctl.ctl';
 import * as portfw from 'trafficctl.portfw';
@@ -32,7 +33,7 @@ const NAMES = '/etc/trafficctl/names';
 const RDNS_CACHE = '/tmp/trafficctl_rdns_cache';
 const CONN_CACHE = '/tmp/trafficctl_conn_cache';
 const IFROLES = '/tmp/trafficctl_ifroles';
-const CONNTRACK = '/proc/net/nf_conntrack';
+// Conntrack lines come from trafficctl.conntrack (procfs or netlink on E5).
 const SYSFS = '/sys/class/net';
 const NETIFY_CACHE = '/tmp/trafficctl_netify.json';
 const NETIFY_LOCK = '/tmp/trafficctl_netify.lock';
@@ -243,8 +244,22 @@ function band_of(ch) {
 	return (n <= 14) ? '2.4G' : (n <= 177) ? '5G' : '6G';
 }
 
+const WIFI_STATIONS_CACHE = '/tmp/trafficctl_wifi_stations_cache';
+
 // "mac iface band" per associated station, as the shell listed them.
+// The E5's Marlin3/SC2355 Wi-Fi firmware is sensitive to frequent
+// station-dump commands (upstream e5-sleep11 cached the same query for
+// 20 s). trafficctl's 2 s poll would otherwise trigger ~30 dumps/min.
+// trafficctl.main.wifi_station_cache sets the TTL in seconds (0 = off).
 function wifi_stations() {
+	let ttl = lib.valid_int(lib.uci_get('trafficctl', 'main', 'wifi_station_cache'), 0) ?? 20;
+	if (ttl > 0) {
+		let st = stat(lib.path(WIFI_STATIONS_CACHE));
+		if (st != null && st.type == 'file' && time() - st.mtime < ttl) {
+			let txt = strip_nl(readfile(lib.path(WIFI_STATIONS_CACHE)) ?? '');
+			return (txt == '') ? [] : split(txt, '\n');
+		}
+	}
 	let secs = sections(lib.run("for i in $(iw dev | awk '/Interface/{print $2}'); do " +
 		'echo "@@tctl:info $i"; iw dev "$i" info; echo "@@tctl:dump $i"; iw dev "$i" station dump; done'));
 	let out = [], band = '';
@@ -261,6 +276,8 @@ function wifi_stations() {
 			for (let l in s.lines)
 				if (index(l, 'Station') >= 0)
 					push(out, lc(lib.fields(l)[1] ?? '') + ' ' + iface + ' ' + band);
+	if (ttl > 0)
+		writefile(lib.path(WIFI_STATIONS_CACHE), join('\n', out) + '\n');
 	}
 	return out;
 }
@@ -875,7 +892,7 @@ function device(args) {
 		}
 
 	let now = time(), key = 'src=' + ip + ' ', ls = [];
-	lib.each_line(CONNTRACK, (l) => {
+	conntrack.each_line((l) => {
 		if (index(l, key) >= 0)
 			push(ls, l);
 	});

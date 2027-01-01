@@ -14,7 +14,7 @@
 //   rdns(ip)             the `rdns` command: { ip, host }, null on bad input
 //   rdns_refresh(ips)    the `rdns-refresh` command: fills the PTR cache
 //   offload_mode()       none, software[-counter] or hardware[-counter]
-//   ct_each(fn)          fn(rec) per /proc/net/nf_conntrack entry. rec is one
+//   ct_each(fn)          fn(rec) per conntrack entry (procfs or netlink on E5). rec is one
 //                        object reused for every entry: { proto ('tcp', 'udp'
 //                        or ''), osrc, odst, obytes, rsrc, rdst, rbytes }, o
 //                        the original direction and r the reply; bytes are 0
@@ -39,6 +39,7 @@
 // (trafficctl-fw.sh): tests/equiv.sh keeps them equal to that release.
 
 import * as lib from 'trafficctl.lib';
+import * as conntrack from 'trafficctl.conntrack';
 
 let dump, lan_cache;
 function iface_dump() {
@@ -441,6 +442,12 @@ function rdns_refresh(ips) {
 
 // ── conntrack ───────────────────────────────────────────────────────────────
 
+// Conntrack lines are supplied by trafficctl.conntrack (procfs, or
+// `conntrack -L` on E5 kernels without CONFIG_NF_CONNTRACK_PROCFS).
+// Conntrack lines are supplied by trafficctl.conntrack (procfs, or
+// `conntrack -L` on E5 kernels without CONFIG_NF_CONNTRACK_PROCFS).
+// Conntrack lines are supplied by trafficctl.conntrack (procfs, or
+// `conntrack -L` on E5 kernels without CONFIG_NF_CONNTRACK_PROCFS).
 const CONNTRACK = '/proc/net/nf_conntrack';
 
 // The value of the first `key` (' dst=', say) in s, up to the next space;
@@ -500,7 +507,7 @@ function ct_parse(l, rec) {
 
 function ct_each(fn) {
 	let rec = {};
-	lib.each_line(CONNTRACK, (l) => {
+	conntrack.each_line((l) => {
 		if (ct_parse(l, rec))
 			fn(rec);
 	});

@@ -16,6 +16,7 @@
 // Commands, rule text and replies are those of trafficctl-portfw.sh v1.30.0.
 
 import * as lib from 'trafficctl.lib';
+import * as conntrack from 'trafficctl.conntrack';
 import * as net from 'trafficctl.net';
 import * as ctl from 'trafficctl.ctl';
 
@@ -221,7 +222,7 @@ function ct_stats(list) {
 				return true;
 		return false;
 	};
-	lib.each_line('/proc/net/nf_conntrack', (l) => {
+	conntrack.each_line((l) => {
 		let f = split(trim(l), /[ \t]+/), proto = '';
 		for (let x in f)
 			if (x == 'tcp' || x == 'udp')

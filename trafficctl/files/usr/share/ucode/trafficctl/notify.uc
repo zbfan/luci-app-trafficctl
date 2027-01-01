@@ -40,6 +40,7 @@
 
 import { lsdir } from 'fs';
 import * as lib from 'trafficctl.lib';
+import * as conntrack from 'trafficctl.conntrack';
 
 const EVENTS = [ 'new_device', 'known_device', 'limit_applied', 'block_applied', 'cut_engaged' ];
 const FIELDS = [ 'mac', 'ip', 'name', 'link', 'rate_kbit', 'rate_kbit_up', 'mode', 'kind',
@@ -52,7 +53,7 @@ const HOTPLUG_CALL = '/sbin/hotplug-call';
 const HOTPLUG_DIR = '/etc/hotplug.d/trafficctl';
 const MSMTP = '/usr/bin/msmtp';
 const LEASES = '/tmp/dhcp.leases';
-const CONNTRACK = '/proc/net/nf_conntrack';
+// Conntrack lines come from trafficctl.conntrack (procfs or netlink on E5).
 const KNOWN = '/etc/trafficctl/telegram_known.json';
 const KNOWN_LOCK = '/tmp/.trafficctl_known.lock';
 // 10 s, then a holder older than 30 s is taken over.
@@ -454,7 +455,7 @@ function wifi_info(mac) {
 
 function conns(ip) {
 	let n = 0, needle = 'src=' + ip + ' ';
-	lib.each_line(CONNTRACK, (l) => {
+	conntrack.each_line((l) => {
 		if (index(l, needle) >= 0)
 			n++;
 	});

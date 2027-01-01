@@ -1,6 +1,13 @@
 config trafficctl 'main'
 	option enabled '1'
 	option default_mode 'limiter'
+	# Conntrack source: auto (procfs when available, else `conntrack -L`
+	# via netlink), proc, or netlink. `auto` handles the Rongyue E5's
+	# kernel, which is built without CONFIG_NF_CONNTRACK_PROCFS.
+	# option conntrack_source 'auto'
+	# Seconds to cache `iw dev ... station dump` results; lowers the
+	# Wi-Fi chip query rate on E5 (20 by default, 0 disables caching).
+	# option wifi_station_cache '20'
 	# Write per-device blocks and rate limits to /etc/trafficctl/rules.json so
 	# the ifup-lan hook can restore them after a reboot.
 	#
