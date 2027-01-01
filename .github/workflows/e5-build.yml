@@ -72,14 +72,14 @@ jobs:
             cd /work
             # 显式 --compat 才能生成 ADBd 头部的 APKv3（OpenWrt 25.12 要求）
             mkdir -p /work/.ci-bin
-            printf '%s\n' \
-              '#!/bin/sh' \
-              'if [ "$1" = "mkpkg" ]; then' \
-              '  shift' \
-              '  case "$*" in *--help*) exec /sbin/apk mkpkg "$@" ;; esac' \
-              '  exec /sbin/apk mkpkg --compat=3.0.0_pre1 "$@"' \
-              'fi' \
-              'exec /sbin/apk "$@"' > /work/.ci-bin/apk
+            printf "%s\n" \
+              "#!/bin/sh" \
+              "if [ \"\$1\" = \"mkpkg\" ]; then" \
+              "  shift" \
+              "  case \"\$*\" in *--help*) exec /sbin/apk mkpkg \"\$@\" ;; esac" \
+              "  exec /sbin/apk mkpkg --compat=3.0.0_pre1 \"\$@\"" \
+              "fi" \
+              "exec /sbin/apk \"\$@\"" > /work/.ci-bin/apk
             chmod +x /work/.ci-bin/apk
             export PATH=/work/.ci-bin:/sbin:/usr/bin:/bin
             sh build-apk.sh "$1" "$2"
