@@ -9,13 +9,7 @@ on:
     paths-ignore:
       - 'docs/**'
       - '*.md'
-  workflow_dispatch:
-    inputs:
-      release_suffix:
-        description: '发布号后缀（默认 e5）'
-        required: false
-        default: 'e5'
-  pull_request:
+  workflow_dispatch:/n  pull_request:
     branches: [main]
 
 permissions:
@@ -42,10 +36,9 @@ jobs:
         run: |
           VER=$(sed -n 's/^PKG_VERSION:=//p' luci-app-trafficctl/Makefile | head -n1)
           REL=$(sed -n 's/^PKG_RELEASE:=//p' luci-app-trafficctl/Makefile | head -n1)
-          SUFFIX="${{ inputs.release_suffix || 'e5' }}"
           [ -n "$VER" ] || { echo '::error::PKG_VERSION not found'; exit 1; }
           echo "version=$VER" >> "$GITHUB_OUTPUT"
-          echo "release=${REL}${SUFFIX}" >> "$GITHUB_OUTPUT"
+          echo "release=${REL}" >> "$GITHUB_OUTPUT"
 
       - name: Prepare Alpine chroot with apk mkpkg
         run: |
