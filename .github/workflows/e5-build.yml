@@ -56,30 +56,33 @@ jobs:
 
       - name: Build APKv3 packages with OpenWrt apk mkpkg
         run: |
-          # SDK 镜像以 uid 1000 (buildbot) 运行，需要可写工作区。
-          sudo chown -R 1000:1000 "$GITHUB_WORKSPACE"
-          docker run --rm --entrypoint /bin/bash \
-            -v "$GITHUB_WORKSPACE:/src" -w /src "$SDK_IMAGE" -c '
+          echo "=== host uid=$(id -u) gid=$(id -g) pwd=$(pwd) ==="
+          set -o pipefail
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            --entrypoint /bin/bash -v "$GITHUB_WORKSPACE:/src" -w /src "$SDK_IMAGE" -c '
+              echo "=== inside container: $(id) pwd=$(pwd) ==="
               set -e
               APK_BIN=""
               for c in /builder/staging_dir/host/bin/apk "$(command -v apk || true)" /usr/bin/apk; do
+                echo "candidate: $c"
                 if [ -n "$c" ] && [ -x "$c" ] && "$c" mkpkg --help >/dev/null 2>&1; then
                   APK_BIN="$c"; break
                 fi
               done
               if [ -z "$APK_BIN" ]; then
-                APK_BIN=$(find / -type f -name apk -perm -u+x 2>/dev/null | while read -r f; do
+                echo "fallback: searching /builder /usr /opt"
+                APK_BIN=$(find /builder /usr /opt -type f -name apk -perm -u+x 2>/dev/null | while read -r f; do
                   "$f" mkpkg --help >/dev/null 2>&1 && { echo "$f"; break; }
-                done)
+                done || true)
               fi
               [ -n "$APK_BIN" ] || { echo "::error::no apk with mkpkg support found in SDK image"; exit 1; }
               echo "Using apk: $APK_BIN"
               export PATH="$(dirname "$APK_BIN"):$PATH"
-              apk mkpkg --help | head -n 3
               sh build-apk.sh "${{ steps.ver.outputs.version }}" "${{ steps.ver.outputs.release }}"
+              echo "=== built files ==="
               ls -la dist/
-            '
-          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
+            ' 2>&1 | tee /tmp/e5_build_inner.log
+          echo "=== docker step finished ==="
 
       - name: Collect and verify artifacts
         run: |
