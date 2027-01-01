@@ -62,6 +62,15 @@ jobs:
           echo "=== apk in chroot ==="
           sudo chroot /tmp/alpine /sbin/apk --version
           sudo chroot /tmp/alpine /sbin/apk mkpkg --help | head -n 4
+          echo "=== compat probe ==="
+          sudo chroot /tmp/alpine /bin/sh -c '
+            mkdir -p /probe
+            echo hi > /probe/hello.txt
+            for c in 3.0.0_pre1 3.0.0_pre3 3.0.0 3.0.9; do
+              /sbin/apk mkpkg --compat="$c" --info "name:probe" --info "version:1.0-r0" --info "arch:noarch" --files /probe --output "/probe-$c.apk" >/dev/null 2>&1 && \
+                printf "%-14s " "$c" && head -c 4 "/probe-$c.apk" | od -An -tc || echo "$c FAILED"
+            done
+          '
 
       - name: Build APKv3 packages with apk mkpkg
         run: |
