@@ -1,7 +1,8 @@
 name: E5 APK Build
 
 # 为荣悦 E5（OpenWrt 25.12+ / apk-tools 3）自动构建可安装的 APKv3 包。
-# 使用 OpenWrt SDK 镜像内的 `apk mkpkg`（Ubuntu 自带 apk 无法生成 APKv3）。
+# OpenWrt 25.12 附带的 apk 3.0.5 没有 mkpkg；Alpine 3.23 的 apk 3.0.9 提供
+# 兼容的 `apk mkpkg`，可在 chroot 中快速生成无需 OpenWrt SDK 的 APKv3。
 on:
   push:
     branches: [main]
@@ -28,9 +29,10 @@ jobs:
   build:
     name: Build E5 .apk
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     env:
-      SDK_IMAGE: ghcr.io/openwrt/sdk:x86_64-25.12.4
+      ALPINE_VERSION: 3.23.8
+      ALPINE_MIRROR: https://mirrors.tuna.tsinghua.edu.cn/alpine
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,44 +47,37 @@ jobs:
           echo "version=$VER" >> "$GITHUB_OUTPUT"
           echo "release=${REL}${SUFFIX}" >> "$GITHUB_OUTPUT"
 
-      - name: Pull OpenWrt SDK image
+      - name: Prepare Alpine chroot with apk mkpkg
         run: |
-          for i in 1 2 3; do
-            docker pull -q "$SDK_IMAGE" && exit 0
-            sleep 15
-          done
-          echo "::error::failed to pull $SDK_IMAGE"
-          exit 1
+          set -e
+          ARCHIVE="alpine-minirootfs-${ALPINE_VERSION}-x86_64.tar.gz"
+          URL="${ALPINE_MIRROR}/v3.23/releases/x86_64/${ARCHIVE}"
+          curl -fsSL --retry 3 "$URL" -o /tmp/$ARCHIVE || \
+            curl -fsSL --retry 3 "https://dl-cdn.alpinelinux.org/alpine/v3.23/releases/x86_64/${ARCHIVE}" -o /tmp/$ARCHIVE
+          sudo mkdir -p /tmp/alpine
+          sudo tar xzf "/tmp/$ARCHIVE" -C /tmp/alpine
+          sudo cp /etc/resolv.conf /tmp/alpine/etc/resolv.conf
+          sudo sed -i "s#https://dl-cdn.alpinelinux.org/alpine#${ALPINE_MIRROR}#g" /tmp/alpine/etc/apk/repositories
+          sudo chroot /tmp/alpine /sbin/apk add --no-cache python3
+          echo "=== apk in chroot ==="
+          sudo chroot /tmp/alpine /sbin/apk --version
+          sudo chroot /tmp/alpine /sbin/apk mkpkg --help | head -n 4
 
-      - name: Build APKv3 packages with OpenWrt apk mkpkg
+      - name: Build APKv3 packages with apk mkpkg
         run: |
-          echo "=== host uid=$(id -u) gid=$(id -g) pwd=$(pwd) ==="
-          set -o pipefail
-          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-            --entrypoint /bin/bash -v "$GITHUB_WORKSPACE:/src" -w /src "$SDK_IMAGE" -c '
-              echo "=== inside container: $(id) pwd=$(pwd) ==="
-              set -e
-              APK_BIN=""
-              for c in /builder/staging_dir/host/bin/apk "$(command -v apk || true)" /usr/bin/apk; do
-                echo "candidate: $c"
-                if [ -n "$c" ] && [ -x "$c" ] && "$c" mkpkg --help >/dev/null 2>&1; then
-                  APK_BIN="$c"; break
-                fi
-              done
-              if [ -z "$APK_BIN" ]; then
-                echo "fallback: searching /builder /usr /opt"
-                APK_BIN=$(find /builder /usr /opt -type f -name apk -perm -u+x 2>/dev/null | while read -r f; do
-                  "$f" mkpkg --help >/dev/null 2>&1 && { echo "$f"; break; }
-                done || true)
-              fi
-              [ -n "$APK_BIN" ] || { echo "::error::no apk with mkpkg support found in SDK image"; exit 1; }
-              echo "Using apk: $APK_BIN"
-              export PATH="$(dirname "$APK_BIN"):$PATH"
-              sh build-apk.sh "${{ steps.ver.outputs.version }}" "${{ steps.ver.outputs.release }}"
-              echo "=== built files ==="
-              ls -la dist/
-            ' 2>&1 | tee /tmp/e5_build_inner.log
-          echo "=== docker step finished ==="
+          set -e
+          sudo rm -rf /tmp/alpine/work
+          sudo cp -a "$GITHUB_WORKSPACE" /tmp/alpine/work
+          sudo chroot /tmp/alpine /bin/sh -c '
+            set -e
+            cd /work
+            export PATH=/sbin:/usr/bin:/bin
+            sh build-apk.sh "$1" "$2"
+          ' _ "${{ steps.ver.outputs.version }}" "${{ steps.ver.outputs.release }}"
+          sudo cp -a /tmp/alpine/work/dist ./dist
+          sudo chown -R "$(id -u):$(id -g)" ./dist
+          echo "=== built files ==="
+          ls -la dist/
 
       - name: Collect and verify artifacts
         run: |
@@ -95,8 +90,11 @@ jobs:
             [ -s "$f" ] || { echo "::error::empty $f"; exit 1; }
             cp "$f" "dist/e5/${pkg}.apk"
           done
-          echo "=== E5 artifacts ==="
-          ls -la dist/e5/
+          echo "=== E5 artifacts (APKv3 header check) ==="
+          for f in dist/e5/*.apk; do
+            head -c 4 "$f" | od -An -tc | tr -d ' \n'
+            echo "  $(basename "$f") ($(stat -c%s "$f") bytes)"
+          done
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
